@@ -530,6 +530,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     await refreshSnapshot();
     await runCommuteFinder();
   } catch (err) {
+    $("urgentStripText").textContent = `API connection issue: ${err.message}`;
     showToast(`Connection error: ${err.message}`);
   }
 });

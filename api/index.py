@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from dataclasses import asdict
 from datetime import datetime
+import os
 from pathlib import Path
 import sys
 from typing import Any, Optional
@@ -614,7 +615,7 @@ def trigger_overflow_demo() -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# Serve Static HTML/CSS/JS Frontend Locally (Vercel serves public/ via CDN)
+# Serve Static HTML/CSS/JS Frontend Locally ONLY (Vercel serves public/ via CDN)
 # ---------------------------------------------------------------------------
 PUBLIC_DIR = PROJECT_ROOT / "public"
 
@@ -628,7 +629,7 @@ def serve_public_portal() -> FileResponse:
     return FileResponse(str(portal_file))
 
 
-if PUBLIC_DIR.exists():
+if not os.environ.get("VERCEL") and PUBLIC_DIR.exists():
     app.mount("/", StaticFiles(directory=str(PUBLIC_DIR), html=True), name="public")
 
 

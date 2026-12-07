@@ -1299,6 +1299,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   try {
     await loadInitialState();
   } catch (err) {
+    $("tickerTitle").textContent = "Backend API unavailable — check /api/health";
+    $("tickerMeta").textContent = `Error: ${err.message}`;
     showToast(`Failed to connect to Python API: ${err.message}`);
   }
 });
