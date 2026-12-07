@@ -16,7 +16,7 @@ from pathlib import Path
 import sys
 from typing import Any, Optional
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import APIRouter, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
@@ -61,6 +61,10 @@ app.add_middleware(
 
 # Live in-memory registry instance (powered by untouched core_dsa/ & services/).
 REGISTRY: FoundGridRegistry = FoundGridRegistry.from_seed_data()
+
+# Mount every API endpoint on an APIRouter registered under BOTH `/api` and ``
+# so it works identically locally AND whether Vercel preserves or strips `/api`.
+router = APIRouter()
 
 
 # ---------------------------------------------------------------------------
@@ -144,23 +148,23 @@ class FixedArrayDemoRequest(BaseModel):
 # ---------------------------------------------------------------------------
 # Page 1: Command Center & Global State Endpoints
 # ---------------------------------------------------------------------------
-@app.get("/api/health")
+@router.get("/health")
 def health_check() -> dict[str, str]:
     return {"status": "ok", "engine": "FoundGrid Pure-Python Core DSA"}
 
 
-@app.get("/api/state")
+@router.get("/state")
 def get_state() -> dict[str, Any]:
     return _build_dashboard_snapshot()
 
 
-@app.post("/api/reset")
+@router.post("/reset")
 def reset_demo_data() -> dict[str, Any]:
     REGISTRY.reset_to_seed_data()
     return {"message": "Demo data reset to 11 venues, 28 items, and 4 claims.", "state": _build_dashboard_snapshot()}
 
 
-@app.post("/api/alerts/rotate")
+@router.post("/alerts/rotate")
 def rotate_alert() -> dict[str, Any]:
     res = REGISTRY.rotate_priority_alert()
     return {
@@ -170,7 +174,7 @@ def rotate_alert() -> dict[str, Any]:
     }
 
 
-@app.post("/api/items")
+@router.post("/items")
 def submit_item(payload: SubmitItemRequest) -> dict[str, Any]:
     try:
         outcome = REGISTRY.submit_found_item(
@@ -195,7 +199,7 @@ def submit_item(payload: SubmitItemRequest) -> dict[str, Any]:
     }
 
 
-@app.get("/api/items/{report_id}")
+@router.get("/items/{report_id}")
 def get_item_detail(report_id: int) -> dict[str, Any]:
     res = REGISTRY.report_bst.search(report_id)
     if res.value is None:
@@ -206,7 +210,7 @@ def get_item_detail(report_id: int) -> dict[str, Any]:
     }
 
 
-@app.post("/api/items/{report_id}/claim")
+@router.post("/items/{report_id}/claim")
 def claim_item(report_id: int, payload: ClaimItemRequest) -> dict[str, Any]:
     outcome = REGISTRY.claim_and_close_item(
         report_id=report_id,
@@ -227,7 +231,7 @@ def claim_item(report_id: int, payload: ClaimItemRequest) -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 # Page 2: Commute Search (CLO5 — Graph + BFS)
 # ---------------------------------------------------------------------------
-@app.get("/api/commute/bfs")
+@router.get("/commute/bfs")
 def commute_bfs(
     start_venue_id: str = Query("V02"),
     category: str = Query("ALL"),
@@ -299,7 +303,7 @@ def commute_bfs(
 # ---------------------------------------------------------------------------
 # Page 3: Unclaimed Inventory (CLO4 Singly LL) & Sorting Arena (CLO3)
 # ---------------------------------------------------------------------------
-@app.get("/api/inventory")
+@router.get("/inventory")
 def get_inventory(
     venue_id: str = Query("ALL"),
     category: str = Query("ALL"),
@@ -321,7 +325,7 @@ def get_inventory(
     }
 
 
-@app.get("/api/sort/compare")
+@router.get("/sort/compare")
 def compare_sorts(
     sort_by: str = Query("priority_score"),
     preset: str = Query("nearly_sorted"),
@@ -349,7 +353,7 @@ def compare_sorts(
 # ---------------------------------------------------------------------------
 # Page 4: Report ID Lookup (CLO3) & Live BST Inspector (CLO5)
 # ---------------------------------------------------------------------------
-@app.get("/api/lookup/compare")
+@router.get("/lookup/compare")
 def lookup_compare(target_id: int = Query(1038)) -> dict[str, Any]:
     cmp = REGISTRY.compare_id_searches(target_id)
     bst_res = cmp["bst"]
@@ -377,7 +381,7 @@ def lookup_compare(target_id: int = Query(1038)) -> dict[str, Any]:
     }
 
 
-@app.get("/api/bst/arrival-compare")
+@router.get("/bst/arrival-compare")
 def bst_arrival_compare(probe_id: int = Query(1001)) -> dict[str, Any]:
     cmp = REGISTRY.compare_bst_vs_sorted_array_arrival(probe_id)
     return {
@@ -416,7 +420,7 @@ def _serialize_timeline(claim_id: str) -> dict[str, Any]:
     }
 
 
-@app.get("/api/claims")
+@router.get("/claims")
 def list_claims(selected_id: Optional[str] = Query(None)) -> dict[str, Any]:
     summaries = [
         {
@@ -439,7 +443,7 @@ def list_claims(selected_id: Optional[str] = Query(None)) -> dict[str, Any]:
     }
 
 
-@app.post("/api/claims/open")
+@router.post("/claims/open")
 def open_claim(payload: OpenClaimRequest) -> dict[str, Any]:
     try:
         tl = REGISTRY.open_claim_timeline(
@@ -455,7 +459,7 @@ def open_claim(payload: OpenClaimRequest) -> dict[str, Any]:
     }
 
 
-@app.post("/api/claims/{claim_id}/step")
+@router.post("/claims/{claim_id}/step")
 def step_claim(claim_id: str, payload: StepTimelineRequest) -> dict[str, Any]:
     tl = REGISTRY.claim_timelines.get(claim_id)
     if tl is None:
@@ -468,7 +472,7 @@ def step_claim(claim_id: str, payload: StepTimelineRequest) -> dict[str, Any]:
     }
 
 
-@app.post("/api/claims/{claim_id}/append")
+@router.post("/claims/{claim_id}/append")
 def append_claim_stage(claim_id: str, payload: AppendStageRequest) -> dict[str, Any]:
     tl = REGISTRY.claim_timelines.get(claim_id)
     if tl is None:
@@ -487,7 +491,7 @@ def append_claim_stage(claim_id: str, payload: AppendStageRequest) -> dict[str, 
     }
 
 
-@app.post("/api/claims/{claim_id}/revert")
+@router.post("/claims/{claim_id}/revert")
 def revert_claim_stages(claim_id: str, payload: RevertTimelineRequest) -> dict[str, Any]:
     tl = REGISTRY.claim_timelines.get(claim_id)
     if tl is None:
@@ -501,7 +505,7 @@ def revert_claim_stages(claim_id: str, payload: RevertTimelineRequest) -> dict[s
     }
 
 
-@app.post("/api/claims/{claim_id}/complete")
+@router.post("/claims/{claim_id}/complete")
 def complete_and_close_claim(claim_id: str) -> dict[str, Any]:
     tl = REGISTRY.claim_timelines.get(claim_id)
     if tl is None:
@@ -532,7 +536,7 @@ def complete_and_close_claim(claim_id: str) -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 # Page 6: Complexity & Benchmark Lab (CLO1 & CLO2)
 # ---------------------------------------------------------------------------
-@app.post("/api/fixed-array/demo-op")
+@router.post("/fixed-array/demo-op")
 def fixed_array_live_op(payload: FixedArrayDemoRequest) -> dict[str, Any]:
     """Execute a live O(n) front-insert or front-delete on the 32-slot FixedCapacityArray."""
     if payload.action == "insert_front":
@@ -584,7 +588,7 @@ def fixed_array_live_op(payload: FixedArrayDemoRequest) -> dict[str, Any]:
         "slots": REGISTRY.fixed_array_demo.slot_snapshot(),
         "telemetry": _ser_telemetry(res.telemetry),
     }
-@app.post("/api/benchmarks/run")
+@router.post("/benchmarks/run")
 def execute_benchmarks(payload: BenchmarkRequest) -> dict[str, Any]:
     res = run_scaling_benchmarks(
         sizes=(100, 1000, 5000),
@@ -597,7 +601,7 @@ def execute_benchmarks(payload: BenchmarkRequest) -> dict[str, Any]:
     }
 
 
-@app.post("/api/benchmarks/overflow-demo")
+@router.post("/benchmarks/overflow-demo")
 def trigger_overflow_demo() -> dict[str, Any]:
     demo_arr = FixedCapacityArray(capacity=5)
     sample_six = generate_synthetic_reports(6, start_id=5001)
@@ -613,6 +617,10 @@ def trigger_overflow_demo() -> dict[str, Any]:
             "memory_stats": demo_arr.memory_stats(),
         }
 
+
+# Register router under BOTH `/api` and root `` for 100% local & Vercel compatibility.
+app.include_router(router, prefix="/api")
+app.include_router(router)
 
 # ---------------------------------------------------------------------------
 # Serve Static HTML/CSS/JS Frontend Locally ONLY (Vercel serves public/ via CDN)
