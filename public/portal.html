@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FoundGrid UAE — Public Lost &amp; Found Commuter Portal</title>
+  <link rel="stylesheet" href="/portal.css" />
+</head>
+<body>
+  <!-- Top Civic Navigation Bar -->
+  <header class="up-header">
+    <div class="up-container up-nav-inner">
+      <a href="#section-find" class="up-brand">
+        <span class="up-brand-mark">AE</span>
+        <span>
+          <strong>FoundGrid UAE</strong>
+          <small>Dubai Public Lost &amp; Found</small>
+        </span>
+      </a>
+
+      <nav class="up-nav-links" id="portalNav">
+        <button class="up-nav-link active" data-tab="find">Find Lost Item</button>
+        <button class="up-nav-link" data-tab="report">I Found Something</button>
+        <button class="up-nav-link" data-tab="track">Track My Claim</button>
+        <button class="up-nav-link" data-tab="ticket">Check Ticket #</button>
+      </nav>
+
+      <a href="/" class="up-staff-link" title="Switch to Security Desk &amp; DSA Admin Dashboard">
+        Security Desk Console →
+      </a>
+    </div>
+  </header>
+
+  <!-- Live Urgent Recovery Strip (Powered by PriorityAlertTicker) -->
+  <div class="up-urgent-strip" id="urgentStrip">
+    <div class="up-container up-urgent-inner">
+      <div class="up-urgent-content">
+        <span class="up-urgent-badge">URGENT RECOVERY</span>
+        <span id="urgentStripText">Loading high-priority Passports, Emirates IDs &amp; Medical alerts...</span>
+      </div>
+      <div class="up-urgent-actions">
+        <button id="btnPortalNextAlert" class="up-btn-ghost-light">Next Alert ⟳</button>
+        <button id="btnPortalClaimAlert" class="up-btn-white-sm">That's Mine</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="up-main">
+    <!-- ================================================================
+         TAB 1: FIND LOST ITEM (HERO + SMART COMMUTE FINDER)
+         ================================================================ -->
+    <section class="up-tab-panel active" id="tab-find">
+      <div class="up-hero">
+        <div class="up-container">
+          <div class="up-hero-eyebrow">UNIFIED DUBAI LOST &amp; FOUND · DIAC · RTA METRO &amp; TAXI · MALLS · DIFC · DXB T3</div>
+          <h1>Lost something on your Dubai commute?</h1>
+          <p class="up-hero-sub">
+            Tell us where you last had it — we instantly check that security desk first, then expand station-by-station across connected UAE transit hubs and malls.
+          </p>
+
+          <!-- Unified Citizen Search Bar -->
+          <form id="portalSearchForm" class="up-search-box">
+            <div class="up-search-field">
+              <label for="portalVenueSelect">Where did you last have it?</label>
+              <select id="portalVenueSelect"></select>
+            </div>
+            <div class="up-search-field">
+              <label for="portalKeywordInput">What are you looking for? (optional)</label>
+              <input type="text" id="portalKeywordInput" placeholder="e.g., Emirates ID, Nol wallet, MacBook, keys..." />
+            </div>
+            <div class="up-search-field up-search-radius">
+              <label for="portalRadiusSelect">Search Range</label>
+              <select id="portalRadiusSelect">
+                <option value="">Entire Dubai Network</option>
+                <option value="0">Same Venue Only</option>
+                <option value="1">Up to 1 Stop Away</option>
+                <option value="2">Up to 2 Stops Away</option>
+                <option value="3">Up to 3 Stops Away</option>
+              </select>
+            </div>
+            <button type="submit" class="up-btn up-btn-primary up-search-cta">
+              Find My Item
+            </button>
+          </form>
+
+          <!-- Live Trust Metrics -->
+          <div class="up-trust-bar">
+            <span><strong id="trustUnclaimed">—</strong> Items Ready for Pickup</span>
+            <span>·</span>
+            <span><strong id="trustVenues">—</strong> Connected UAE Security Desks</span>
+            <span>·</span>
+            <span><strong id="trustUrgent">—</strong> Urgent IDs &amp; Medical Kits Protected</span>
+            <span>·</span>
+            <span>Verified via <strong>UAE PASS / Emirates ID</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="up-container up-section-body">
+        <!-- Category Quick Filter Pills -->
+        <div class="up-filter-bar">
+          <div class="up-cat-pills" id="portalCategoryPills"></div>
+          <button id="btnToggleMap" class="up-btn up-btn-outline">
+            Show Dubai Desk Map
+          </button>
+        </div>
+
+        <!-- Optional Visual Dubai Transit Map -->
+        <div id="portalMapCollapse" class="up-map-card" style="display:none;">
+          <div class="up-between" style="margin-bottom:0.6rem;">
+            <div>
+              <strong>Connected Dubai Security Desks</strong>
+              <span class="up-muted-inline"> — Click any station, mall, or hub to search from there</span>
+            </div>
+            <span class="up-muted-inline" id="portalMapSummary"></span>
+          </div>
+          <div id="portalMapMount" class="up-svg-mount"></div>
+        </div>
+
+        <!-- Search Results Header -->
+        <div class="up-results-header">
+          <div>
+            <h2 id="resultsHeading">Found Items Near Your Route</h2>
+            <p class="up-muted" id="resultsSubheading">Sorted closest-first along your Dubai commute network.</p>
+          </div>
+          <span class="up-count-badge" id="resultsCountBadge">0 items</span>
+        </div>
+
+        <!-- Consumer Item Cards Grid -->
+        <div id="portalItemsGrid" class="up-cards-grid"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         TAB 2: I FOUND SOMETHING (CITIZEN GOOD SAMARITAN REPORT)
+         ================================================================ -->
+    <section class="up-tab-panel" id="tab-report">
+      <div class="up-container up-section-body">
+        <div class="up-two-col">
+          <div class="up-panel-card">
+            <div class="up-pill-teal">GOOD SAMARITAN REPORT</div>
+            <h2>Found someone's lost item in Dubai?</h2>
+            <p class="up-muted">
+              Log it below and drop it off at the nearest venue security desk. Passports, Emirates IDs, Wallets, and Medical items are automatically flagged for urgent city-wide alerts.
+            </p>
+
+            <form id="portalReportForm" class="up-form">
+              <div class="up-form-row">
+                <label>What did you find? *
+                  <input type="text" id="repTitle" placeholder="e.g., Silver iPhone 16 Pro or Nol Card Wallet" required />
+                </label>
+                <label>Item Category *
+                  <select id="repCategory"></select>
+                </label>
+              </div>
+              <div class="up-form-row">
+                <label>Where did you find it? *
+                  <select id="repVenue"></select>
+                </label>
+                <label>Your Name (or Desk Staff)
+                  <input type="text" id="repFinder" placeholder="e.g., Sara Al Maktoum (Commuter)" />
+                </label>
+              </div>
+              <label>Helpful Description (color, case, nearby gate or platform)
+                <textarea id="repDesc" rows="3" placeholder="Avoid posting full ID numbers publicly — share visible traits so the owner can recognize it."></textarea>
+              </label>
+              <button type="submit" class="up-btn up-btn-primary up-w-full">
+                Submit Found Item Report
+              </button>
+            </form>
+          </div>
+
+          <div class="up-side-stack">
+            <div id="reportReceiptCard" class="up-receipt-card" style="display:none;"></div>
+
+            <div class="up-panel-card">
+              <h3>How UAE Drop-Off Works</h3>
+              <ol class="up-steps-ol">
+                <li><strong>Log the item online</strong> — you receive an instant FoundGrid Reference Ticket <code>#</code>.</li>
+                <li><strong>Hand it to the nearest desk</strong> — RTA Station Master, Mall Guest Services, DIAC Security, or DXB Concourse Desk.</li>
+                <li><strong>Safe Owner Verification</strong> — owners verify identity via Emirates ID / UAE PASS before pickup so your kindness reaches the rightful owner.</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         TAB 3: TRACK MY CLAIM (CONSUMER PROGRESS TRACKER)
+         ================================================================ -->
+    <section class="up-tab-panel" id="tab-track">
+      <div class="up-container up-section-body">
+        <div class="up-panel-card">
+          <div class="up-between" style="margin-bottom:1rem;">
+            <div>
+              <div class="up-pill-teal">LIVE VERIFICATION STATUS</div>
+              <h2 style="margin:0.35rem 0 0.2rem;">Track Your Lost Item Claim</h2>
+              <p class="up-muted" style="margin:0;">Select a sample claim or enter your Claim Reference ID (e.g., <code>CLM-201</code>, <code>CLM-202</code>, <code>CLM-203</code>) to see live security desk updates.</p>
+            </div>
+            <div class="up-track-picker">
+              <select id="portalClaimSelect"></select>
+              <button id="btnRefreshClaim" class="up-btn up-btn-outline">Refresh</button>
+            </div>
+          </div>
+
+          <!-- Clean Consumer Progress Stepper -->
+          <div id="claimTrackerHero" class="up-tracker-hero"></div>
+          <div id="claimStepper" class="up-stepper"></div>
+
+          <!-- Detailed Timeline Updates List -->
+          <h3 style="margin-top:1.4rem;">Security Desk Activity Log</h3>
+          <div id="claimActivityFeed" class="up-activity-feed"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         TAB 4: CHECK TICKET # (DIRECT REFERENCE LOOKUP)
+         ================================================================ -->
+    <section class="up-tab-panel" id="tab-ticket">
+      <div class="up-container up-section-body">
+        <div class="up-panel-card up-narrow-card">
+          <div class="up-pill-teal">INSTANT REFERENCE CHECK</div>
+          <h2>Have a FoundGrid Report Number?</h2>
+          <p class="up-muted">
+            Enter the 4-digit report reference given to you by an RTA station desk, mall concierge, or campus security officer.
+          </p>
+
+          <form id="ticketLookupForm" class="up-ticket-bar">
+            <input type="number" id="ticketIdInput" value="1050" min="1" max="99999" placeholder="e.g., 1050" required />
+            <button type="submit" class="up-btn up-btn-primary">Check Status</button>
+          </form>
+
+          <div class="up-quick-tickets">
+            <span>Try sample UAE tickets:</span>
+            <button class="up-link-chip" data-ticket="1050">#1050 UAE Passport</button>
+            <button class="up-link-chip" data-ticket="1088">#1088 Emirates ID</button>
+            <button class="up-link-chip" data-ticket="1025">#1025 Nol Gold Wallet</button>
+            <button class="up-link-chip" data-ticket="1012">#1012 MacBook Air</button>
+          </div>
+
+          <div id="ticketResultBox" style="margin-top:1.15rem;"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="up-footer">
+    <div class="up-container up-between">
+      <span><strong>FoundGrid UAE</strong> — Cross-Venue Lost &amp; Found Commuter Portal (Dubai Network)</span>
+      <span>Synced live with <a href="/">Security Desk &amp; DSA Admin Console</a></span>
+    </div>
+  </footer>
+
+  <!-- Citizen "This is Mine — Verify & Claim" Modal -->
+  <div id="claimModal" class="up-modal-backdrop" aria-hidden="true">
+    <div class="up-modal-card">
+      <div class="up-between" style="margin-bottom:0.6rem;">
+        <div>
+          <span class="up-pill-teal">OWNERSHIP VERIFICATION</span>
+          <h3 id="claimModalHeading" style="margin:0.35rem 0 0;">Claim Found Item</h3>
+        </div>
+        <button id="btnCloseClaimModal" class="up-close-btn">✕</button>
+      </div>
+
+      <div id="claimModalItemSummary" class="up-modal-summary"></div>
+
+      <form id="citizenClaimForm" class="up-form">
+        <div class="up-form-row">
+          <label>Your Full Name *
+            <input type="text" id="claimantName" placeholder="e.g., Ahmed Al Mansoor" required />
+          </label>
+          <label>Emirates ID / Student ID (Last 4 Digits) *
+            <input type="text" id="claimantIdRef" placeholder="e.g., 784-xxxx-4921" required />
+          </label>
+        </div>
+        <label>Proof of Ownership (unique mark, lock screen, contents, or receipt) *
+          <textarea id="claimantProof" rows="3" placeholder="Describe something only the real owner would know..." required></textarea>
+        </label>
+        <button type="submit" class="up-btn up-btn-primary up-w-full">
+          Submit Ownership Claim via UAE PASS
+        </button>
+      </form>
+
+      <div id="claimSuccessBox" class="up-success-box" style="display:none;"></div>
+    </div>
+  </div>
+
+  <div id="portalToast" class="up-toast-container"></div>
+  <script src="/portal.js"></script>
+</body>
+</html>

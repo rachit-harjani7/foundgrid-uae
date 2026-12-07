@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+tests/
+app.py
+ui/views/
+ui/styles.py
+ui/clo_inspector.py
+PLAN.md
+*.pptx

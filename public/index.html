@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FoundGrid UAE — Dubai Cross-Venue Lost &amp; Found Network</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="fg-shell">
+    <!-- Persistent Sidebar -->
+    <aside class="fg-sidebar">
+      <div class="fg-brand">
+        <div class="fg-brand-badge">AE</div>
+        <div>
+          <h1>FoundGrid UAE</h1>
+          <p>Dubai Transit &amp; Venue Network</p>
+        </div>
+      </div>
+
+      <div class="fg-live-pill">
+        <span class="fg-pulse-dot"></span>
+        <span>LIVE PURE-PYTHON DSA ENGINE</span>
+      </div>
+
+      <nav class="fg-nav" id="sidebarNav">
+        <button class="fg-nav-btn active" data-view="command">
+          <span class="nav-idx">1</span>
+          <span class="nav-label">Command Center &amp; Intake</span>
+          <span class="nav-tag">CLO4/5</span>
+        </button>
+        <button class="fg-nav-btn" data-view="commute">
+          <span class="nav-idx">2</span>
+          <span class="nav-label">UAE Commute Search</span>
+          <span class="nav-tag">CLO5·BFS</span>
+        </button>
+        <button class="fg-nav-btn" data-view="inventory">
+          <span class="nav-idx">3</span>
+          <span class="nav-label">Inventory &amp; Sorting</span>
+          <span class="nav-tag">CLO4/3</span>
+        </button>
+        <button class="fg-nav-btn" data-view="lookup">
+          <span class="nav-idx">4</span>
+          <span class="nav-label">Lookup &amp; BST Inspector</span>
+          <span class="nav-tag">CLO3/5</span>
+        </button>
+        <button class="fg-nav-btn" data-view="claims">
+          <span class="nav-idx">5</span>
+          <span class="nav-label">Claim Timeline</span>
+          <span class="nav-tag">CLO4·DLL</span>
+        </button>
+        <button class="fg-nav-btn" data-view="benchmark">
+          <span class="nav-idx">6</span>
+          <span class="nav-label">Complexity &amp; Bench Lab</span>
+          <span class="nav-tag">CLO1/2</span>
+        </button>
+      </nav>
+
+      <div class="fg-sidebar-section">
+        <div class="fg-sidebar-heading">Live Dubai Registry Pulse</div>
+        <div class="fg-mini-grid">
+          <div class="fg-mini-stat"><span>Unclaimed</span><strong id="sbUnclaimed">—</strong></div>
+          <div class="fg-mini-stat"><span>Urgent Ring</span><strong id="sbUrgent">—</strong></div>
+          <div class="fg-mini-stat"><span>UAE Venues</span><strong id="sbVenues">—</strong></div>
+          <div class="fg-mini-stat"><span>BST Height</span><strong id="sbHeight">—</strong></div>
+        </div>
+      </div>
+
+      <div class="fg-sidebar-footer">
+        <a href="/portal.html" target="_blank" rel="noopener" class="fg-btn fg-btn-emerald fg-w-full" style="display:block; text-align:center; text-decoration:none; margin-bottom:0.5rem;">
+          Open Public Citizen Portal ↗
+        </a>
+        <button id="btnResetDemo" class="fg-btn fg-btn-secondary fg-w-full">
+          Reset UAE Demo Data
+        </button>
+        <div class="fg-sidebar-note">
+          DIAC · RTA Metro &amp; Taxi · Dubai Mall · DIFC · DXB T3<br />
+          Pure Python <code>core_dsa/</code> · Zero Shortcuts
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="fg-main">
+      <!-- ================================================================
+           VIEW 1: COMMAND CENTER & INTAKE
+           ================================================================ -->
+      <section class="fg-view active" id="view-command">
+        <div class="fg-hero">
+          <div class="fg-hero-eyebrow">DUBAI CROSS-VENUE SECURITY DESK NETWORK · CLO1–CLO5</div>
+          <h2>FoundGrid UAE Command Center &amp; Live Intake</h2>
+          <p>Connecting DIAC, Dubai Knowledge Park, RTA Metro &amp; Taxi Hubs, The Dubai Mall, Mall of the Emirates, DIFC, Marina Tram, and DXB Terminal 3 into one real-time DSA registry.</p>
+        </div>
+
+        <!-- Circular LL Urgent Alert Banner -->
+        <div class="fg-ticker-row">
+          <div class="fg-ticker-banner" id="urgentBanner">
+            <div class="fg-ticker-top">
+              <span class="fg-pill-red" id="tickerPill">URGENT BROADCAST · CIRCULAR LL</span>
+              <span class="fg-invariant" id="tickerInvariant">tail.next == head: true</span>
+            </div>
+            <div class="fg-ticker-title" id="tickerTitle">Loading urgent alert ring...</div>
+            <div class="fg-ticker-meta" id="tickerMeta"></div>
+          </div>
+          <div class="fg-ticker-actions">
+            <div class="fg-btn-row-2">
+              <button id="btnRotateAlert" class="fg-btn fg-btn-primary">Next Alert ⟳</button>
+              <button id="btnAutoRotate" class="fg-btn fg-btn-secondary" title="Auto-cycle the Circular Linked List every 3s">▶ Auto</button>
+            </div>
+            <button id="btnRecoverAlert" class="fg-btn fg-btn-danger">Mark Alert Recovered</button>
+          </div>
+        </div>
+
+        <details class="fg-card fg-details" open>
+          <summary>Interactive Circular Linked List Ring (<code>tail.next → head</code> — Click any node to inspect)</summary>
+          <div id="circularSvgMount" class="fg-svg-mount"></div>
+        </details>
+
+        <!-- KPI Strip -->
+        <div class="fg-kpi-grid">
+          <div class="fg-kpi-card">
+            <div class="fg-kpi-label">Active Unclaimed</div>
+            <div class="fg-kpi-val" id="kpiUnclaimed">—</div>
+            <div class="fg-kpi-sub">Singly LL + BST live nodes</div>
+          </div>
+          <div class="fg-kpi-card">
+            <div class="fg-kpi-label">Urgent Broadcast Ring</div>
+            <div class="fg-kpi-val" id="kpiUrgent">—</div>
+            <div class="fg-kpi-sub">Passports · Emirates IDs · Medical</div>
+          </div>
+          <div class="fg-kpi-card">
+            <div class="fg-kpi-label">Connected UAE Venues</div>
+            <div class="fg-kpi-val" id="kpiVenues">—</div>
+            <div class="fg-kpi-sub" id="kpiCorridors">Undirected transit corridors</div>
+          </div>
+          <div class="fg-kpi-card">
+            <div class="fg-kpi-label">Claims / BST Height</div>
+            <div class="fg-kpi-val" id="kpiClaimsHeight">—</div>
+            <div class="fg-kpi-sub">Doubly LL audits &amp; Tree depth</div>
+          </div>
+        </div>
+
+        <!-- Quick UAE Network Hub Launcher -->
+        <div class="fg-card">
+          <div class="fg-between" style="margin-bottom:0.55rem;">
+            <h3 style="margin:0;">Quick-Launch BFS Search by UAE Hub</h3>
+            <span class="fg-muted" style="margin:0;">Click any venue chip to jump straight into the interactive BFS transit map</span>
+          </div>
+          <div id="quickVenueChips" class="fg-chip-row"></div>
+        </div>
+
+        <!-- Intake Form + Telemetry Feed -->
+        <div class="fg-two-col">
+          <div class="fg-card">
+            <h3>Report Found Item (UAE Desk Intake)</h3>
+            <p class="fg-muted">
+              Atomically inserts into <strong>UnclaimedInventoryList</strong> (Singly LL <code>O(1)</code>),
+              <strong>ReportIDBST</strong> (<code>O(log n)</code> avg), and <strong>PriorityAlertTicker</strong>
+              (Circular LL <code>O(1)</code>) if Emirates ID/Passport, Wallet/Nol Card, or Medical.
+            </p>
+            <form id="intakeForm" class="fg-form">
+              <div class="fg-form-row">
+                <label>Unique Report ID
+                  <input type="number" id="intakeId" min="1000" max="99999" required />
+                </label>
+                <label>Item Title
+                  <input type="text" id="intakeTitle" placeholder="e.g., UAE Emirates ID or Nol Gold Wallet" required />
+                </label>
+              </div>
+              <div class="fg-form-row">
+                <label>Category
+                  <select id="intakeCategory"></select>
+                </label>
+                <label>Found at UAE Venue
+                  <select id="intakeVenue"></select>
+                </label>
+              </div>
+              <div class="fg-form-row">
+                <label>Logging Security Officer
+                  <input type="text" id="intakeOfficer" value="Ofc. Fatima Al Mansoori" />
+                </label>
+                <label>Storage Locker
+                  <input type="text" id="intakeLocker" value="A-12" />
+                </label>
+              </div>
+              <label>Identifying Details / Security Notes
+                <textarea id="intakeDesc" rows="2" placeholder="Metro platform, RTA taxi number, mall gate, distinguishing sticker..."></textarea>
+              </label>
+              <button type="submit" class="fg-btn fg-btn-primary fg-w-full">
+                Log Found Item to FoundGrid UAE
+              </button>
+            </form>
+          </div>
+
+          <div class="fg-card">
+            <h3>Live Multi-Structure Intake Telemetry</h3>
+            <div id="intakeTelemetryBox" class="fg-info-box">
+              Submit a found item on the left (try a <strong>Passport / ID</strong>, <strong>Wallet / Purse</strong>, or <strong>Medical</strong> item to watch it join the Circular Urgent Broadcast Ring automatically).
+            </div>
+            <h4 class="fg-subhead">Most Recent Unclaimed Arrivals (Click any node to inspect)</h4>
+            <div id="cmdSinglySvgMount" class="fg-svg-mount"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           VIEW 2: UAE COMMUTE SEARCH (CLO5 — GRAPH + BFS)
+           ================================================================ -->
+      <section class="fg-view" id="view-commute">
+        <div class="fg-hero">
+          <div class="fg-hero-eyebrow">CLO5 · UNDIRECTED ADJACENCY-LIST GRAPH + POINTER-BASED CUSTOMQUEUE</div>
+          <h2>UAE Commute Outward Search — Dubai Transit Graph &amp; BFS</h2>
+          <p>Click any UAE venue directly on the map (or select below) and play the outward BFS wave ring-by-ring across DIAC, RTA Metro, Dubai Mall, Mall of the Emirates, DIFC, Marina Tram, and DXB Terminal 3.</p>
+        </div>
+
+        <div class="fg-card">
+          <div class="fg-filter-grid">
+            <label>Last Known UAE Venue (Hop 0)
+              <select id="bfsStartVenue"></select>
+            </label>
+            <label>Category Filter
+              <select id="bfsCategory"></select>
+            </label>
+            <label>Keyword Filter
+              <input type="text" id="bfsKeyword" placeholder="emirates id, nol, macbook, taxi..." />
+            </label>
+            <label>Max Hop Radius
+              <select id="bfsMaxHops">
+                <option value="">All Hops</option>
+                <option value="0">Hop 0 Only</option>
+                <option value="1">1 Hop</option>
+                <option value="2">2 Hops</option>
+                <option value="3">3 Hops</option>
+                <option value="4">4 Hops</option>
+              </select>
+            </label>
+          </div>
+          <div class="fg-between" style="margin-top:0.8rem;">
+            <div class="fg-btn-group">
+              <button id="btnPlayBfsWave" class="fg-btn fg-btn-emerald">▶ Play BFS Hop Wave</button>
+              <button id="btnStepBfsWave" class="fg-btn fg-btn-secondary">Step +1 Hop</button>
+              <button id="btnResetBfsWave" class="fg-btn fg-btn-secondary">Show All Hops</button>
+            </div>
+            <div style="display:flex; gap:0.55rem; align-items:center; flex:1; max-width:460px;">
+              <select id="bfsHighlightSelect" title="Highlight shortest corridor path via BFS parent_map">
+                <option value="">Highlight Shortest Path: None</option>
+              </select>
+              <button id="btnRunBfs" class="fg-btn fg-btn-primary">Search</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="graphSvgMount" class="fg-svg-mount"></div>
+
+        <div class="fg-kpi-grid">
+          <div class="fg-kpi-card"><div class="fg-kpi-label">Venues Explored</div><div class="fg-kpi-val" id="bfsExplored">—</div></div>
+          <div class="fg-kpi-card"><div class="fg-kpi-label">Hop Rings</div><div class="fg-kpi-val" id="bfsRingsCount">—</div></div>
+          <div class="fg-kpi-card"><div class="fg-kpi-label">Matching Items</div><div class="fg-kpi-val" id="bfsMatchCount">—</div></div>
+          <div class="fg-kpi-card"><div class="fg-kpi-label">Queue / Edge Checks</div><div class="fg-kpi-val" id="bfsOps">—</div></div>
+        </div>
+
+        <div class="fg-card">
+          <h3>Hop Rings Discovered</h3>
+          <div id="bfsRingsBreakdown" class="fg-rings-grid"></div>
+        </div>
+
+        <details class="fg-card fg-details">
+          <summary>Inspect Live BFS Visited Order &amp; CustomQueue Snapshots</summary>
+          <p id="bfsVisitedOrder" class="fg-mono-block"></p>
+          <div class="fg-table-wrap">
+            <table class="fg-table">
+              <thead>
+                <tr><th>Step</th><th>Dequeued UAE Venue</th><th>Hop</th><th>Newly Enqueued</th><th>CustomQueue After</th></tr>
+              </thead>
+              <tbody id="bfsTraceBody"></tbody>
+            </table>
+          </div>
+        </details>
+
+        <div class="fg-card">
+          <h3>Matching Found Items Ranked by Hop Distance &amp; Priority</h3>
+          <div class="fg-table-wrap">
+            <table class="fg-table">
+              <thead>
+                <tr><th>Hop</th><th>ID</th><th>Item</th><th>Category</th><th>Priority</th><th>Holding Venue</th><th>Shortest Corridor Path</th><th>Action</th></tr>
+              </thead>
+              <tbody id="bfsMatchesBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           VIEW 3: INVENTORY & SORTING ARENA (CLO4 SINGLY LL + CLO3 SORT)
+           ================================================================ -->
+      <section class="fg-view" id="view-inventory">
+        <div class="fg-hero">
+          <div class="fg-hero-eyebrow">CLO4 SINGLY LINKED LIST + CLO3 BUBBLE VS. INSERTION SORT</div>
+          <h2>Unclaimed UAE Inventory &amp; Ranking Arena</h2>
+          <p>Click any Singly Linked List node to inspect or unlink in O(1), and race from-scratch Bubble Sort vs. Insertion Sort on realistic UAE daily security desk logs.</p>
+        </div>
+
+        <div class="fg-subtabs">
+          <button class="fg-subtab active" data-subtab="inv-sll">Singly Linked List Inventory (CLO4)</button>
+          <button class="fg-subtab" data-subtab="inv-sort">Bubble Sort vs. Insertion Sort Arena (CLO3)</button>
+        </div>
+
+        <!-- Subtab A: Singly LL -->
+        <div class="fg-subpanel active" id="subtab-inv-sll">
+          <div class="fg-card">
+            <div class="fg-between">
+              <h3>Live Singly Linked List Node Chain (Click any node to inspect)</h3>
+              <label class="fg-inline-label">Preview Nodes: <strong id="invPreviewVal">7</strong>
+                <input type="range" id="invPreviewSlider" min="4" max="12" value="7" />
+              </label>
+            </div>
+            <div id="invSinglySvgMount" class="fg-svg-mount"></div>
+
+            <div class="fg-filter-grid">
+              <label>Filter by UAE Venue <select id="invVenueFilter"></select></label>
+              <label>Filter by Category <select id="invCategoryFilter"></select></label>
+              <label>Keyword <input type="text" id="invKeywordFilter" placeholder="Search title, Nol, Emirates ID..." /></label>
+              <div style="display:flex; align-items:end;">
+                <button id="btnFilterInv" class="fg-btn fg-btn-primary fg-w-full">Apply Traversal Filter</button>
+              </div>
+            </div>
+            <p class="fg-muted" id="invFilterStats" style="margin-top:0.6rem;"></p>
+
+            <div class="fg-table-wrap">
+              <table class="fg-table">
+                <thead>
+                  <tr><th>ID</th><th>Item</th><th>Category</th><th>UAE Venue</th><th>Date Found</th><th>Priority</th><th>Locker</th><th>Action</th></tr>
+                </thead>
+                <tbody id="invTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Subtab B: Sorting Arena -->
+        <div class="fg-subpanel" id="subtab-inv-sort">
+          <div class="fg-card">
+            <div class="fg-filter-grid">
+              <label>Rank Items By
+                <select id="sortKeySelect">
+                  <option value="priority_score">Match Priority Score</option>
+                  <option value="date_found">Date Found</option>
+                  <option value="category">Category</option>
+                </select>
+              </label>
+              <label>Dataset Order Preset
+                <select id="sortPresetSelect">
+                  <option value="nearly_sorted">Nearly Sorted Daily Log (Adaptive O(n))</option>
+                  <option value="reversed_random">Reversed / Worst-Case Log (O(n^2))</option>
+                </select>
+              </label>
+              <label>Direction
+                <select id="sortDirSelect">
+                  <option value="true">Descending</option>
+                  <option value="false">Ascending</option>
+                </select>
+              </label>
+              <div style="display:flex; align-items:end;">
+                <button id="btnRunSortRace" class="fg-btn fg-btn-primary fg-w-full">Run Sort Race</button>
+              </div>
+            </div>
+
+            <div class="fg-kpi-grid" style="margin-top:1rem;">
+              <div class="fg-kpi-card"><div class="fg-kpi-label">Bubble Comparisons</div><div class="fg-kpi-val fg-amber" id="sortBubbleCmp">—</div></div>
+              <div class="fg-kpi-card"><div class="fg-kpi-label">Insertion Comparisons</div><div class="fg-kpi-val fg-green" id="sortInsCmp">—</div></div>
+              <div class="fg-kpi-card"><div class="fg-kpi-label">Bubble Swaps</div><div class="fg-kpi-val fg-amber" id="sortBubbleMut">—</div></div>
+              <div class="fg-kpi-card"><div class="fg-kpi-label">Insertion Shifts</div><div class="fg-kpi-val fg-green" id="sortInsMut">—</div></div>
+            </div>
+
+            <div id="sortInsightBanner" class="fg-info-box" style="margin-top:0.85rem;"></div>
+
+            <div class="fg-two-col" style="margin-top:0.9rem;">
+              <div class="fg-chart-box"><canvas id="chartSortOps"></canvas></div>
+              <div class="fg-chart-box"><canvas id="chartSortTime"></canvas></div>
+            </div>
+
+            <details class="fg-details" style="margin-top:0.9rem;">
+              <summary>View Pass-by-Pass Traces &amp; Ranked Output</summary>
+              <div class="fg-two-col" style="margin-top:0.6rem;">
+                <div><h4>Bubble Sort Trace</h4><pre id="bubbleTracePre" class="fg-code-pre"></pre></div>
+                <div><h4>Insertion Sort Trace</h4><pre id="insertionTracePre" class="fg-code-pre"></pre></div>
+              </div>
+              <div class="fg-table-wrap" style="margin-top:0.6rem;">
+                <table class="fg-table">
+                  <thead><tr><th>Rank</th><th>ID</th><th>Item</th><th>Category</th><th>Date Found</th><th>Priority</th><th>UAE Venue</th></tr></thead>
+                  <tbody id="sortRankedBody"></tbody>
+                </table>
+              </div>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           VIEW 4: REPORT ID LOOKUP & BST INSPECTOR (CLO3 + CLO5)
+           ================================================================ -->
+      <section class="fg-view" id="view-lookup">
+        <div class="fg-hero">
+          <div class="fg-hero-eyebrow">CLO3 LINEAR VS. BINARY SEARCH + CLO5 LIVE BINARY SEARCH TREE</div>
+          <h2>Report ID Lookup &amp; Interactive BST Inspector</h2>
+          <p>Click ANY node on the BST diagram below to trace Linear Search O(n), Binary Search O(log n), and BST Search side-by-side — test 3-case BST deletion, and prove why BST avoids O(n) sorted-array shifting.</p>
+        </div>
+
+        <div class="fg-card">
+          <h3>1. Side-by-Side Search Race (Linear vs. Binary vs. BST)</h3>
+          <div class="fg-search-bar">
+            <input type="number" id="lookupIdInput" value="1038" min="1" max="99999" />
+            <button id="btnRunLookup" class="fg-btn fg-btn-primary">Search ID</button>
+            <button class="fg-btn fg-btn-secondary" data-preset-id="1038">DIAC ID (#1038)</button>
+            <button class="fg-btn fg-btn-secondary" data-preset-id="1088">Emirates ID (#1088)</button>
+            <button class="fg-btn fg-btn-secondary" data-preset-id="1097">Deep Leaf (#1097)</button>
+            <button class="fg-btn fg-btn-secondary" data-preset-id="9999">Miss (#9999)</button>
+          </div>
+
+          <div id="lookupBanner" class="fg-info-box" style="margin-top:0.75rem;"></div>
+
+          <div class="fg-three-col" style="margin-top:0.8rem;">
+            <div class="fg-kpi-card">
+              <div class="fg-kpi-label">Linear Search — O(n)</div>
+              <div class="fg-kpi-val fg-amber" id="lkpLinCmp">—</div>
+              <div class="fg-kpi-sub" id="lkpLinMeta"></div>
+            </div>
+            <div class="fg-kpi-card">
+              <div class="fg-kpi-label">Binary Search — O(log n)</div>
+              <div class="fg-kpi-val" id="lkpBinCmp">—</div>
+              <div class="fg-kpi-sub" id="lkpBinMeta"></div>
+            </div>
+            <div class="fg-kpi-card">
+              <div class="fg-kpi-label">Live ReportIDBST — O(log n) avg</div>
+              <div class="fg-kpi-val fg-green" id="lkpBstCmp">—</div>
+              <div class="fg-kpi-sub" id="lkpBstMeta"></div>
+            </div>
+          </div>
+
+          <div class="fg-two-col" style="margin-top:0.9rem;">
+            <div>
+              <h4 class="fg-subhead">Binary Search Trace (<code>low / mid / high</code>)</h4>
+              <div class="fg-table-wrap">
+                <table class="fg-table">
+                  <thead><tr><th>Iter</th><th>low</th><th>mid</th><th>high</th><th>mid_id</th><th>Decision</th></tr></thead>
+                  <tbody id="binaryTraceBody"></tbody>
+                </table>
+              </div>
+            </div>
+            <div>
+              <h4 class="fg-subhead">Search Comparisons Chart &amp; BST Root-to-Target Path</h4>
+              <div class="fg-chart-box" style="height:175px; margin-bottom:0.55rem;"><canvas id="chartSearchCmp"></canvas></div>
+              <pre id="bstPathCode" class="fg-code-pre"></pre>
+              <ul id="bstStepsList" class="fg-step-list"></ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="fg-card">
+          <h3>2. Clickable BST Diagram &amp; 3-Case Deletion Workbench (CLO5)</h3>
+          <div id="bstSvgMount" class="fg-svg-mount"></div>
+
+          <div id="bstActionNote" class="fg-info-box" style="display:none; margin-bottom:0.75rem;"></div>
+
+          <div class="fg-three-col">
+            <button id="btnDelLeaf" class="fg-btn fg-btn-secondary">Delete Case 1: Leaf</button>
+            <button id="btnDelOne" class="fg-btn fg-btn-secondary">Delete Case 2: 1-Child</button>
+            <button id="btnDelTwo" class="fg-btn fg-btn-danger">Delete Case 3: 2-Children (Successor)</button>
+          </div>
+
+          <div class="fg-two-col" style="margin-top:0.9rem;">
+            <form id="bstInsertForm" class="fg-form-inline-card">
+              <h4>Insert Custom Node into Live BST</h4>
+              <div class="fg-form-row">
+                <label>New Report ID <input type="number" id="bstNewId" min="1000" max="99999" required /></label>
+                <label>Item Title <input type="text" id="bstNewTitle" value="Apple Watch Ultra 2 (Dubai Mall)" required /></label>
+              </div>
+              <div class="fg-form-row">
+                <label>Category <select id="bstNewCat"></select></label>
+                <div style="display:flex; align-items:end;">
+                  <button type="submit" class="fg-btn fg-btn-primary fg-w-full">Insert Node</button>
+                </div>
+              </div>
+            </form>
+
+            <div class="fg-form-inline-card">
+              <div class="fg-between" style="margin-bottom:0.45rem;">
+                <h4 style="margin:0;">Delete Any Node / Inorder Ascending (<code>O(n)</code>)</h4>
+                <div style="display:flex; gap:0.4rem;">
+                  <select id="bstManualDelSelect" style="width:115px; padding:0.32rem 0.45rem;"></select>
+                  <button id="btnManualDel" class="fg-btn fg-btn-danger fg-btn-sm">Delete</button>
+                </div>
+              </div>
+              <pre id="bstInorderPre" class="fg-code-pre" style="white-space:pre-wrap;"></pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="fg-card">
+          <h3>3. Why BST Beats a Sorted Static Array on Live Report Arrivals</h3>
+          <div class="fg-two-col" style="align-items:center;">
+            <div>
+              <p class="fg-muted">
+                Simulate inserting an incoming Report ID into a sorted <code>FixedCapacityArray</code>
+                (requires <code>O(n)</code> manual shifts) vs. our live <code>ReportIDBST</code> (<code>0</code> array shifts, <code>1</code> pointer link).
+              </p>
+              <div class="fg-search-bar">
+                <input type="number" id="arrivalProbeId" value="1001" min="1" max="99999" />
+                <button id="btnCompareArrival" class="fg-btn fg-btn-primary">Compare Arrival</button>
+              </div>
+              <div class="fg-mini-grid" style="margin-top:0.8rem;">
+                <div class="fg-mini-stat"><span>Sorted Array Shifts</span><strong class="fg-red" id="arrShiftVal">—</strong></div>
+                <div class="fg-mini-stat"><span>BST Pointer Links</span><strong class="fg-green" id="bstPtrVal">—</strong></div>
+              </div>
+            </div>
+            <div class="fg-chart-box"><canvas id="chartArrivalCmp"></canvas></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           VIEW 5: CLAIM VERIFICATION TIMELINE (CLO4 — DOUBLY LL)
+           ================================================================ -->
+      <section class="fg-view" id="view-claims">
+        <div class="fg-hero">
+          <div class="fg-hero-eyebrow">CLO4 · BIDIRECTIONAL DOUBLY LINKED LIST WITH UAE PASS AUDIT CURSOR</div>
+          <h2>Claim Verification Timeline — Doubly Linked List</h2>
+          <p>Step backward (<code>prev</code>) or forward (<code>next</code>) with buttons or ← / → keyboard keys, append new verification stages in O(1), revert disputed steps, or complete handoff.</p>
+        </div>
+
+        <div class="fg-card">
+          <div class="fg-form-row" style="align-items:end;">
+            <label>Select Active UAE Claim Verification Timeline
+              <select id="claimSelect"></select>
+            </label>
+            <div class="fg-btn-group">
+              <button id="btnStepPrev" class="fg-btn fg-btn-secondary">← Step Backward (prev)</button>
+              <button id="btnStepNext" class="fg-btn fg-btn-primary">Step Forward (next) →</button>
+              <button id="btnRevertClaim" class="fg-btn fg-btn-danger">Revert Disputed Stages</button>
+              <button id="btnCompleteClaim" class="fg-btn fg-btn-emerald">Complete &amp; Close Claim</button>
+            </div>
+          </div>
+
+          <div id="doublySvgMount" class="fg-svg-mount" style="margin-top:0.9rem;"></div>
+        </div>
+
+        <div class="fg-two-col">
+          <div class="fg-card">
+            <h3>Active Cursor Node Details</h3>
+            <div id="activeStageCard" class="fg-stage-detail"></div>
+
+            <h4 class="fg-subhead" style="margin-top:1.1rem;">Open New Claim from Active UAE Inventory</h4>
+            <form id="openClaimForm" class="fg-form">
+              <label>Unclaimed Item <select id="openClaimItemSelect"></select></label>
+              <div class="fg-form-row">
+                <label>Intake Officer <input type="text" id="openClaimOfficer" value="Ofc. Mariam Al Hashimi" /></label>
+                <label>Opening Note <input type="text" id="openClaimNote" value="Commuter submitted UAE PASS claim ticket." /></label>
+              </div>
+              <button type="submit" class="fg-btn fg-btn-secondary fg-w-full">Create Doubly LL Timeline</button>
+            </form>
+          </div>
+
+          <div class="fg-card">
+            <h3>Append Verification Stage (<code>O(1)</code> Tail Insert)</h3>
+            <form id="appendStageForm" class="fg-form">
+              <label>Verification Stage
+                <select id="appendStageName">
+                  <option>Reported Lost</option>
+                  <option>Potential Match Flagged</option>
+                  <option>Security Desk Holding</option>
+                  <option selected>Owner ID Verified</option>
+                  <option>Supervisor Audit Hold</option>
+                  <option>Claimed &amp; Closed</option>
+                </select>
+              </label>
+              <label>Verifying Officer
+                <input type="text" id="appendStageOfficer" value="Supv. Khalid Al Mazrouei" />
+              </label>
+              <label>Verification / Audit Notes
+                <textarea id="appendStageNotes" rows="3" placeholder="Emirates ID / UAE PASS confirmation, serial match, or dispute rationale..."></textarea>
+              </label>
+              <button type="submit" class="fg-btn fg-btn-primary fg-w-full">Append Stage to Tail</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           VIEW 6: COMPLEXITY & BENCHMARK LAB (CLO1 & CLO2)
+           ================================================================ -->
+      <section class="fg-view" id="view-benchmark">
+        <div class="fg-hero">
+          <div class="fg-hero-eyebrow">CLO1 &amp; CLO2 · HONEST STATIC ARRAY VS. DYNAMIC LINKED LIST STRESS LAB</div>
+          <h2>Complexity &amp; Benchmark Lab (100 · 1,000 · 5,000 UAE Reports)</h2>
+          <p>Watch live O(n) manual slot shifting and CapacityOverflowError on a pre-allocated FixedCapacityArray, then run full 100 / 1,000 / 5,000 scaling benchmarks against our dynamic Singly Linked List.</p>
+        </div>
+
+        <div class="fg-card">
+          <div class="fg-between">
+            <h3>1. Interactive Static Array Buffer (<code>[None] * 32</code>)</h3>
+            <div class="fg-btn-group">
+              <button id="btnArrInsertFront" class="fg-btn fg-btn-primary">+ Insert at [0] (O(n) Shift)</button>
+              <button id="btnArrDeleteFront" class="fg-btn fg-btn-secondary">− Delete [0] (O(n) Shift)</button>
+              <button id="btnOverflowDemo" class="fg-btn fg-btn-danger">Trigger Overflow (5-Slot Cap)</button>
+            </div>
+          </div>
+          <div class="fg-kpi-grid" style="margin-top:0.75rem;">
+            <div class="fg-kpi-card"><div class="fg-kpi-label">Allocated Capacity</div><div class="fg-kpi-val" id="faCap">—</div></div>
+            <div class="fg-kpi-card"><div class="fg-kpi-label">Logical Size</div><div class="fg-kpi-val" id="faSize">—</div></div>
+            <div class="fg-kpi-card"><div class="fg-kpi-label">Wasted Slots</div><div class="fg-kpi-val fg-red" id="faWasted">—</div></div>
+            <div class="fg-kpi-card"><div class="fg-kpi-label">Utilization</div><div class="fg-kpi-val fg-green" id="faUtil">—</div></div>
+          </div>
+          <div id="fixedArrayOpMsg" class="fg-info-box" style="display:none; margin-top:0.7rem;"></div>
+          <div id="overflowDemoMsg" class="fg-error-box" style="display:none; margin-top:0.7rem;"></div>
+          <div id="slotBufferGrid" class="fg-slot-grid"></div>
+        </div>
+
+        <div class="fg-card">
+          <div class="fg-between">
+            <div>
+              <h3>2. Live Scaling Stress Test (100 · 1,000 · 5,000 Reports)</h3>
+              <p class="fg-muted" id="benchStatusNote">Click to execute pure-Python stress benchmarks on the backend.</p>
+            </div>
+            <div class="fg-btn-group" style="align-items:center;">
+              <label class="fg-inline-label">Peak Cap: <strong id="benchCapVal">6000</strong>
+                <input type="range" id="benchCapSlider" min="5000" max="10000" step="500" value="6000" />
+              </label>
+              <button id="btnRunBench" class="fg-btn fg-btn-primary">Run Stress Test</button>
+              <button id="btnExportCsv" class="fg-btn fg-btn-secondary">Export CSV</button>
+            </div>
+          </div>
+
+          <div class="fg-table-wrap" style="margin-top:0.85rem;">
+            <table class="fg-table">
+              <thead>
+                <tr>
+                  <th>N</th><th>Arr Insert (ms)</th><th>LL Insert (ms)</th><th>Arr Shifts</th>
+                  <th>LL Ptr Ops</th><th>Arr Claim Shifts</th><th>LL Relinks</th><th>Wasted Slots</th><th>Utilization</th>
+                </tr>
+              </thead>
+              <tbody id="benchTableBody"></tbody>
+            </table>
+          </div>
+
+          <div class="fg-two-col" style="margin-top:1rem;">
+            <div class="fg-chart-box"><canvas id="chartBenchInsert"></canvas></div>
+            <div class="fg-chart-box"><canvas id="chartBenchDelete"></canvas></div>
+            <div class="fg-chart-box"><canvas id="chartBenchMemory"></canvas></div>
+            <div class="fg-chart-box"><canvas id="chartBenchLookup"></canvas></div>
+          </div>
+
+          <h4 class="fg-subhead" style="margin-top:1.1rem;">3. Theoretical Big-O Summary Table</h4>
+          <div class="fg-table-wrap">
+            <table class="fg-table">
+              <thead>
+                <tr><th>Operation</th><th>FixedCapacityArray</th><th>UnclaimedInventoryList (Singly LL)</th><th>ReportIDBST (CLO5)</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Front Arrival Insert</td><td><code>O(n)</code> manual shifts + overflow risk</td><td><code>O(1)</code> 2 pointer ops</td><td><code>O(log n)</code> avg · 0 shifts</td></tr>
+                <tr><td>Structural Deletion (Once Located)</td><td><code>O(n)</code> leftward shifts</td><td><code>O(1)</code> single pointer relink</td><td><code>O(log n)</code> avg 3-case unlink</td></tr>
+                <tr><td>Lookup by Report ID</td><td><code>O(n)</code> unsorted / <code>O(log n)</code> sorted</td><td><code>O(n)</code> sequential walk</td><td><code>O(log n)</code> avg key search</td></tr>
+                <tr><td>Memory Utilization</td><td><code>O(capacity)</code> wasted idle slots</td><td><code>O(n)</code> exact dynamic nodes</td><td><code>O(n)</code> exact dynamic nodes</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           PERSISTENT COLLAPSIBLE CLO INSPECTOR PANEL (EVERY PAGE)
+           ================================================================ -->
+      <details class="fg-clo-inspector" id="cloInspector" open>
+        <summary id="cloInspectorTitle">CLO Inspector | Ready</summary>
+        <div class="fg-clo-grid">
+          <div class="fg-clo-cell"><span>Active CLO</span><strong id="cloTag">—</strong></div>
+          <div class="fg-clo-cell"><span>Pure Python File</span><strong id="cloFile">—</strong></div>
+          <div class="fg-clo-cell"><span>Data Structure / Algo</span><strong id="cloStruct">—</strong></div>
+          <div class="fg-clo-cell"><span>Big-O Complexity</span><strong id="cloBigO">—</strong></div>
+          <div class="fg-clo-cell"><span>Live Ops &amp; Runtime</span><strong id="cloLive">—</strong></div>
+        </div>
+        <div class="fg-clo-note" id="cloNote"></div>
+      </details>
+    </main>
+  </div>
+
+  <!-- Interactive Quick Item Inspection Modal -->
+  <div id="itemModal" class="fg-modal-backdrop" aria-hidden="true">
+    <div class="fg-modal-card">
+      <div class="fg-between" style="margin-bottom:0.65rem;">
+        <h3 id="modalTitle" style="margin:0;">Report Inspector</h3>
+        <button id="btnCloseModal" class="fg-btn fg-btn-secondary fg-btn-sm">✕</button>
+      </div>
+      <div id="modalBody" class="fg-modal-body"></div>
+      <div class="fg-btn-group" style="margin-top:1rem;">
+        <button id="btnModalTraceBst" class="fg-btn fg-btn-primary">Trace in BST (Page 4)</button>
+        <button id="btnModalOpenClaim" class="fg-btn fg-btn-secondary">Open Claim Timeline</button>
+        <button id="btnModalClaimNow" class="fg-btn fg-btn-danger">Claim &amp; Unlink</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="fg-toast-container"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
