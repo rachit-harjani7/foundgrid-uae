@@ -15,6 +15,7 @@ import os
 from pathlib import Path
 import sys
 from typing import Any, Optional
+from urllib.parse import parse_qsl, urlencode
 
 from fastapi import APIRouter, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
@@ -621,6 +622,36 @@ def trigger_overflow_demo() -> dict[str, Any]:
 # Register router under BOTH `/api` and root `` for 100% local & Vercel compatibility.
 app.include_router(router, prefix="/api")
 app.include_router(router)
+
+
+class VercelPathRestoreMiddleware:
+    """Restore original `/api/<subpath>` when Vercel rewrites `/api/:path*` -> `/api/index?__path=:path*`."""
+
+    def __init__(self, app: Any) -> None:
+        self.app = app
+
+    async def __call__(self, scope: dict[str, Any], receive: Any, send: Any) -> None:
+        if scope.get("type") == "http":
+            raw_qs = scope.get("query_string", b"").decode("latin-1")
+            if "__path=" in raw_qs:
+                pairs = parse_qsl(raw_qs, keep_blank_values=True)
+                restored_subpath = ""
+                kept_pairs: list[tuple[str, str]] = []
+                for k, v in pairs:
+                    if k == "__path":
+                        restored_subpath = v.lstrip("/")
+                    else:
+                        kept_pairs.append((k, v))
+                if restored_subpath:
+                    scope["path"] = f"/api/{restored_subpath}"
+                    scope["raw_path"] = scope["path"].encode("latin-1")
+                    scope["query_string"] = urlencode(kept_pairs).encode("latin-1")
+        await self.app(scope, receive, send)
+
+
+# Keep `app` as a true FastAPI instance for Vercel's native ASGI detection.
+app.add_middleware(VercelPathRestoreMiddleware)
+
 
 # ---------------------------------------------------------------------------
 # Serve Static HTML/CSS/JS Frontend Locally ONLY (Vercel serves public/ via CDN)
